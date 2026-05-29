@@ -1,0 +1,18 @@
+# Databricks App runtime — used by bundle deploy and `databricks apps run-local`.
+# https://docs.databricks.com/aws/en/dev-tools/databricks-apps/app-runtime
+
+command: ["streamlit", "run", "app.py"]
+
+env:
+  - name: STREAMLIT_GATHER_USAGE_STATS
+    value: "false"
+  - name: GENIE_SPARK_BACKEND
+    value: "serverless"
+  - name: DATABRICKS_SERVERLESS_COMPUTE_ID
+    value: "auto"
+  - name: STREAMLIT_SERVER_ADDRESS
+    value: "0.0.0.0"
+  - name: STREAMLIT_SERVER_PORT
+    value: "8000"
+  - name: STREAMLIT_SERVER_HEADLESS
+    value: "true"

@@ -1,0 +1,12 @@
+# Databricks Apps installs this during deployment (repo root).
+# Framework: Spark + UC + LangChain + Genie APIs
+
+streamlit>=1.28.0
+langchain-databricks
+databricks-sdk>=0.30.0
+# Remote Spark: databricks-connect ships its own PySpark client — do NOT list `pyspark` here
+# (installing both causes: "pyspark and databricks-connect cannot be installed at the same time").
+# For laptop-only classic Spark without Connect, use a separate venv and: pip install pyspark (no databricks-connect).
+databricks-connect>=15.4.0,<18.0
+# Apps: app.py repairs the venv at startup (uninstall databricks-connect+pyspark+pyspark-connect, reinstall connect) so transitive pyspark does not break Connect. Set GENIE_SKIP_STANDALONE_PYSPARK_UNINSTALL=1 to disable.
+pyyaml>=6.0

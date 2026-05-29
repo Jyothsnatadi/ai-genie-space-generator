@@ -1,0 +1,59 @@
+# Declarative Automation Bundle (DABs) — deploys the Streamlit app as a Databricks App.
+# Docs: https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial
+#
+# Prerequisites: Databricks CLI >= 0.279 (direct engine; avoids Terraform download / PGP issues)
+#
+# Workspace URL MUST NOT use bundle variable interpolation on workspace.host — the CLI rejects it.
+# Set the workspace via auth instead:
+#   export DATABRICKS_HOST="https://adb-xxxx.azuredatabricks.net"
+#   export DATABRICKS_TOKEN="..."   # or use `databricks auth login`
+#
+# Then:
+#   databricks bundle validate -t dev
+#   databricks bundle deploy -t dev
+#   databricks bundle run genie_space_app -t dev
+
+bundle:
+  name: genie_space_generator
+  # No Terraform binary — avoids "unable to verify checksums signature: openpgp: key expired"
+  # https://docs.databricks.com/aws/en/dev-tools/bundles/direct
+  engine: direct
+
+# Ensure notebooks are always uploaded with the app source.
+sync:
+  include:
+    - "*.ipynb"
+
+resources:
+  apps:
+    genie_space_app:
+      # Must be unique in the workspace. If deploy fails with "maximum limit of 200 apps",
+      # delete unused apps, bind to an existing app, or use another workspace — see DEPLOYMENT.md
+      name: genie-space-generator
+      description: AI-Powered Genie Space Generator — Streamlit UI + framework
+      source_code_path: .
+      config:
+        command: ["streamlit", "run", "app.py"]
+        env:
+          - name: STREAMLIT_GATHER_USAGE_STATS
+            value: "false"
+          # Databricks Apps: run pipeline in-process with Spark on **serverless** via Databricks Connect.
+          # https://docs.databricks.com/aws/en/dev-tools/databricks-connect/python/tutorial-serverless
+          - name: GENIE_SPARK_BACKEND
+            value: "serverless"
+          - name: DATABRICKS_SERVERLESS_COMPUTE_ID
+            value: "auto"
+          - name: STREAMLIT_SERVER_ADDRESS
+            value: "0.0.0.0"
+          - name: STREAMLIT_SERVER_PORT
+            value: "8000"
+          - name: STREAMLIT_SERVER_HEADLESS
+            value: "true"
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
